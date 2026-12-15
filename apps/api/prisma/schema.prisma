@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Runtime queries. On Supabase this is the transaction pooler (port 6543).
+  url      = env("DATABASE_URL")
+  // Migrations and other Prisma CLI commands. On Supabase this is the session
+  // pooler (port 5432), because the transaction pooler cannot run migrations.
+  directUrl = env("DIRECT_URL")
+}
+
+model Apartment {
+  id         String   @id @default(cuid())
+  name       String
+  city       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  users User[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  username     String?  @unique
+  phone        String?
+  whatsapp     String
+  // Null for accounts that sign in with Supabase Auth.
+  passwordHash String?
+  // Supabase Auth user id. Null for accounts that sign in with a password.
+  authId       String?  @unique
+  role         String   @default("resident")
+  createdAt    DateTime @default(now())
+
+  apartmentId String
+  apartment   Apartment @relation(fields: [apartmentId], references: [id])
+
+  sessions Session[]
+
+  @@index([apartmentId])
+}
+
+model Session {
+  token     String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}

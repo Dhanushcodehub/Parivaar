@@ -1,0 +1,36 @@
+{
+  "name": "@parivaar/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "start:dev": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:dev": "tsx scripts/dev-db.ts",
+    "db:migrate": "prisma migrate deploy",
+    "db:check": "prisma migrate status",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.0",
+    "@nestjs/core": "^12.0.0",
+    "@nestjs/platform-express": "^12.0.0",
+    "@parivaar/shared-config": "*",
+    "@parivaar/shared-types": "*",
+    "@parivaar/validation": "*",
+    "@prisma/client": "^6.19.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "prisma": "^6.19.2",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3"
+  }
+}

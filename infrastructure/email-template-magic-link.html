@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <title>Your Parivaar code</title>
+    <style>
+      /* Web-font fallbacks. Email clients that ignore <style> fall back to system fonts. */
+      @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+      body { margin: 0; padding: 0; background: #F5F2EA; }
+      a { color: #D9480F; }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;background:#F5F2EA;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+    <!-- Preheader text (hidden in most clients) -->
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5F2EA;">
+      Your Parivaar sign-in code is inside. It expires in 10 minutes.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F5F2EA;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;width:100%;">
+
+            <!-- Brand mark -->
+            <tr>
+              <td align="center" style="padding:0 0 24px 0;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="vertical-align:middle;">
+                      <div style="width:40px;height:40px;border-radius:12px;background:#141414;color:#FFFFFF;font-family:'Bricolage Grotesque','Georgia',serif;font-weight:800;font-size:20px;line-height:40px;text-align:center;">P</div>
+                    </td>
+                    <td style="padding-left:10px;vertical-align:middle;">
+                      <span style="font-family:'Bricolage Grotesque','Georgia',serif;font-weight:800;font-size:20px;color:#141414;letter-spacing:-0.3px;">Parivaar</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Card -->
+            <tr>
+              <td style="background:#FFFFFF;border:1.5px solid #E4DFD2;border-radius:22px;padding:32px 28px;box-shadow:0 2px 0 rgba(20,20,20,0.04);">
+
+                <p style="margin:0 0 6px 0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#D9480F;">
+                  Sign-in code
+                </p>
+
+                <h1 style="margin:0 0 12px 0;font-family:'Bricolage Grotesque','Georgia',serif;font-weight:800;font-size:28px;line-height:1.15;color:#141414;letter-spacing:-0.5px;">
+                  Your code to enter Parivaar
+                </h1>
+
+                <p style="margin:0 0 24px 0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;color:#5A5750;">
+                  Type this 6-digit code in the app to finish signing in. It keeps your account safe and only you can use it.
+                </p>
+
+                <!-- Code block -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+                  <tr>
+                    <td align="center" style="background:#F5F2EA;border:1.5px dashed #E4DFD2;border-radius:16px;padding:20px 12px;">
+                      <span style="font-family:'Bricolage Grotesque','Georgia',serif;font-weight:800;font-size:40px;line-height:1;letter-spacing:0.35em;color:#141414;display:inline-block;">
+                        {{ .Token }}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin:0 0 8px 0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;color:#5A5750;">
+                  This code expires in <strong style="color:#141414;">10 minutes</strong>. If you did not ask for it, you can ignore this email.
+                </p>
+
+                <p style="margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;color:#5A5750;">
+                  Never share this code with anyone. Parivaar will never ask for it by phone or message.
+                </p>
+
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td align="center" style="padding:20px 8px 0 8px;">
+                <p style="margin:0 0 4px 0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:12px;line-height:1.5;color:#5A5750;">
+                  Sent by Parivaar &middot; Your society, sorted
+                </p>
+                <p style="margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;font-size:11px;line-height:1.5;color:#A09B90;">
+                  If you have trouble, reply to this email and we will help.
+                </p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "parivaar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parivaar - multi-apartment community management platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @parivaar/shared-types -w @parivaar/design-tokens -w @parivaar/shared-config -w @parivaar/validation -w @parivaar/api-client",
+    "build": "npm run build:packages && npm run build -w @parivaar/api -w @parivaar/admin-web -w @parivaar/super-admin",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "dev:api": "npm run start:dev -w @parivaar/api",
+    "dev:admin": "npm run dev -w @parivaar/admin-web",
+    "dev:super-admin": "npm run dev -w @parivaar/super-admin",
+    "dev:mobile": "npm run start -w @parivaar/mobile",
+    "db:dev": "npm run db:dev -w @parivaar/api",
+    "db:setup": "npm run db:migrate -w @parivaar/api && npm run db:seed -w @parivaar/api",
+    "db:seed": "npm run db:seed -w @parivaar/api",
+    "db:migrate": "npm run db:migrate -w @parivaar/api",
+    "db:check": "npm run db:check -w @parivaar/api",
+    "clean": "rm -rf apps/*/node_modules packages/*/node_modules packages/*/dist apps/*/.next"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "react-native-web": "^0.21.4"
+  }
+}
