@@ -25,7 +25,7 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  const port = Number(process.env.API_PORT ?? 4000);
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4000);
   await app.listen(port, "0.0.0.0");
 
   console.log(`Parivaar API listening on http://0.0.0.0:${port}/${prefix}`);
