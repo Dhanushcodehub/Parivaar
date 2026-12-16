@@ -37,7 +37,16 @@ export type IconName =
   | "wallet"
   | "key"
   | "scan"
-  | "ticket";
+  | "ticket"
+  | "package"
+  | "grid"
+  | "dumbbell"
+  | "waves"
+  | "edit"
+  | "send"
+  | "eye"
+  | "chart"
+  | "book";
 
 const paths: Record<IconName, string> = {
   home: "M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-6h5v6",
@@ -79,6 +88,15 @@ const paths: Record<IconName, string> = {
   key: "M21 2 13 10M16 7l3 3M11 13a5 5 0 1 1-8 7 5 5 0 0 1 8-7Z",
   scan: "M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4",
   ticket: "M2 9a3 3 0 0 1 0 6v3h20v-3a3 3 0 0 1 0-6V6H2v3ZM9 6v12",
+  package: "M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8",
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  dumbbell: "M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8",
+  waves: "M2 6c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
+  edit: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",
+  send: "M22 2 11 13M22 2l-7 20-4-9-9-4Z",
+  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  chart: "M3 3v18h18M7 16v-4M12 16V8M17 16v-7",
+  book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z",
 };
 
 export function Icon({

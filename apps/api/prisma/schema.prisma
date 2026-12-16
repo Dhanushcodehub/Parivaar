@@ -12,35 +12,94 @@ datasource db {
 }
 
 model Apartment {
-  id         String   @id @default(cuid())
-  name       String
-  city       String
-  inviteCode String   @unique
-  createdAt  DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  city        String
+  inviteCode  String   @unique
+  addressLine1 String?
+  addressLine2 String?
+  state       String?
+  pincode     String?
+  contactPhone String?
+  contactEmail String?
+  logoUrl     String?
+  status      String   @default("active")
+  plan        String   @default("Trial")
+  planRenewsAt DateTime?
+  createdAt   DateTime @default(now())
 
-  users User[]
+  users               User[]
+  towers              Tower[]
+  flats               Flat[]
+  complaints          Complaint[]
+  invoices            Invoice[]
+  payments            Payment[]
+  announcements       Announcement[]
+  events              CommunityEvent[]
+  workers             WorkerListing[]
+  documents           ApartmentDocument[]
+  visitors            Visitor[]
+  familyMembers       FamilyMember[]
+  amenities           Amenity[]
+  bookings            AmenityBooking[]
+  dailyStaff          DailyStaff[]
+  attendance          StaffAttendance[]
+  salaries            StaffSalary[]
+  staffNotices        StaffNotice[]
+  parcels             Parcel[]
+  essentialVendors    EssentialVendor[]
+  essentials          EssentialSubscription[]
+  essentialOrders     EssentialOrder[]
+  lostFound           LostFoundItem[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  supportTickets      SupportTicket[]
+  roles               Role[]
+  committee           CommitteeMember[]
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  username     String?  @unique
-  phone        String?
-  whatsapp     String
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  username      String?  @unique
+  phone         String?
+  whatsapp      String
   // Null for accounts that sign in with Supabase Auth.
-  passwordHash String?
+  passwordHash  String?
   // Supabase Auth user id. Null for accounts that sign in with a password.
-  authId       String?  @unique
-  role         String   @default("resident")
-  createdAt    DateTime @default(now())
+  authId        String?  @unique
+  role          String   @default("resident")
+  status        String   @default("active")
+  pushAlerts    Boolean  @default(true)
+  whatsappUpdates Boolean @default(true)
+  language      String   @default("English")
+  showPhone     Boolean  @default(false)
+  privacy       String   @default("Only my flat")
+  createdAt     DateTime @default(now())
 
   apartmentId String
   apartment   Apartment @relation(fields: [apartmentId], references: [id])
 
-  sessions Session[]
+  flatId String?
+  flat   Flat?   @relation(fields: [flatId], references: [id])
+
+  sessions            Session[]
+  complaints          Complaint[]
+  complaintComments   ComplaintComment[]
+  payments            Payment[]
+  registrations       EventRegistration[]
+  visitors            Visitor[]
+  familyMembers       FamilyMember[]
+  bookings            AmenityBooking[]
+  salaries            StaffSalary[]
+  essentialSubs       EssentialSubscription[]
+  lostFound           LostFoundItem[]
+  notifications       Notification[]
+  workerReports       WorkerReport[]
 
   @@index([apartmentId])
+  @@index([flatId])
 }
 
 model Session {
@@ -53,4 +112,581 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/* ------------------------------- property -------------------------------- */
+
+model Tower {
+  id          String   @id @default(cuid())
+  apartmentId String
+  name        String
+  floors      Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  flats     Flat[]
+
+  @@unique([apartmentId, name])
+}
+
+model Flat {
+  id          String   @id @default(cuid())
+  apartmentId String
+  towerId     String?
+  number      String
+  floor       Int      @default(1)
+  type        String   @default("2 BHK")
+  areaSqft    Int?
+  status      String   @default("vacant")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  tower     Tower?    @relation(fields: [towerId], references: [id], onDelete: SetNull)
+  users     User[]
+  invoices  Invoice[]
+
+  @@unique([apartmentId, number])
+  @@index([apartmentId])
+}
+
+/* ------------------------------- complaints ------------------------------ */
+
+model Complaint {
+  id          String   @id @default(cuid())
+  code        String
+  apartmentId String
+  raisedById  String
+  flatLabel   String
+  flatId      String?
+  category    String
+  title       String
+  description String   @default("")
+  status      String   @default("Submitted")
+  priority    String   @default("Medium")
+  assignedTo  String   @default("Not assigned")
+  note        String   @default("")
+  attachmentUrls String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resolvedAt  DateTime?
+
+  apartment Apartment        @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  raisedBy  User             @relation(fields: [raisedById], references: [id])
+  comments  ComplaintComment[]
+  timeline  ComplaintEvent[]
+
+  @@unique([apartmentId, code])
+  @@index([apartmentId])
+  @@index([raisedById])
+}
+
+model ComplaintComment {
+  id          String   @id @default(cuid())
+  complaintId String
+  authorId    String?
+  authorName  String
+  body        String
+  internal    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+}
+
+model ComplaintEvent {
+  id          String   @id @default(cuid())
+  complaintId String
+  status      String
+  note        String   @default("")
+  byName      String   @default("")
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+}
+
+/* -------------------------------- billing -------------------------------- */
+
+model Invoice {
+  id          String   @id @default(cuid())
+  code        String
+  apartmentId String
+  flatId      String?
+  flatLabel   String
+  period      String
+  periodStart DateTime?
+  periodEnd   DateTime?
+  dueDate     DateTime
+  dueLabel    String   @default("")
+  status      String   @default("unpaid")
+  amountPaise Int
+  paidPaise   Int      @default(0)
+  items       Json     @default("[]")
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  flat      Flat?     @relation(fields: [flatId], references: [id], onDelete: SetNull)
+  payments  Payment[]
+
+  @@unique([apartmentId, code])
+  @@index([apartmentId])
+}
+
+model Payment {
+  id               String   @id @default(cuid())
+  code             String
+  apartmentId      String
+  invoiceId        String?
+  userId           String?
+  flatLabel        String
+  amountPaise      Int
+  method           String   @default("UPI")
+  status           String   @default("pending")
+  gateway          String   @default("razorpay")
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  receiptNo        String?
+  createdAt        DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  invoice   Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([apartmentId, code])
+  @@index([apartmentId])
+}
+
+/* ------------------------------- community ------------------------------- */
+
+model Announcement {
+  id            String   @id @default(cuid())
+  apartmentId   String
+  title         String
+  body          String
+  tag           String   @default("")
+  audienceScope String   @default("apartment")
+  residentType  String   @default("all")
+  authorName    String   @default("Secretary")
+  bg            String   @default("#FF6A33")
+  publishedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+model CommunityEvent {
+  id          String   @id @default(cuid())
+  apartmentId String
+  title       String
+  description String   @default("")
+  dateLabel   String
+  timeLabel   String
+  place       String
+  startsAt    DateTime
+  endsAt      DateTime?
+  capacity    Int      @default(100)
+  goingCount  Int      @default(0)
+  bg          String   @default("#CDEB6C")
+  status      String   @default("published")
+  createdAt   DateTime @default(now())
+
+  apartment     Apartment           @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  registrations EventRegistration[]
+
+  @@index([apartmentId])
+}
+
+model EventRegistration {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  people    Int      @default(1)
+  note      String   @default("")
+  code      String   @unique
+  status    String   @default("confirmed")
+  createdAt DateTime @default(now())
+
+  event CommunityEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+model WorkerListing {
+  id             String   @id @default(cuid())
+  apartmentId    String?
+  name           String
+  job            String
+  phone          String?
+  area           String   @default("")
+  recommendCount Int      @default(0)
+  verified       Boolean  @default(false)
+  years          Int      @default(0)
+  languages      String   @default("Hindi")
+  hours          String   @default("")
+  rating         Float    @default(4.5)
+  jobsDone       Int      @default(0)
+  tone           String   @default("#ACCBFF")
+  status         String   @default("active")
+  createdAt      DateTime @default(now())
+
+  apartment Apartment?     @relation(fields: [apartmentId], references: [id], onDelete: SetNull)
+  quotes    WorkerQuote[]
+  reports   WorkerReport[]
+
+  @@index([apartmentId])
+}
+
+model WorkerQuote {
+  id        String   @id @default(cuid())
+  workerId  String
+  text      String
+  by        String   @default("Resident")
+  createdAt DateTime @default(now())
+
+  worker WorkerListing @relation(fields: [workerId], references: [id], onDelete: Cascade)
+}
+
+model WorkerReport {
+  id        String   @id @default(cuid())
+  workerId  String
+  userId    String?
+  reason    String
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+
+  worker WorkerListing @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  user   User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model ApartmentDocument {
+  id          String   @id @default(cuid())
+  apartmentId String
+  name        String
+  meta        String   @default("")
+  category    String   @default("General")
+  access      String   @default("All")
+  tone        String   @default("#B7A5FF")
+  fileUrl     String?
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* -------------------------- visitors and family -------------------------- */
+
+model Visitor {
+  id          String    @id @default(cuid())
+  apartmentId String
+  userId      String
+  name        String
+  type        String    @default("Guest")
+  flatLabel   String
+  status      String    @default("Expected")
+  expectedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+model FamilyMember {
+  id          String   @id @default(cuid())
+  apartmentId String
+  userId      String
+  name        String
+  relation    String
+  flatLabel   String
+  tone        String   @default("#B7A5FF")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* -------------------------------- amenities ------------------------------- */
+
+model Amenity {
+  id          String   @id @default(cuid())
+  apartmentId String
+  kind        String
+  name        String
+  meta        String   @default("")
+  capacity    Int      @default(20)
+  pricePaise  Int      @default(0)
+  openTime    String   @default("")
+  closeTime   String   @default("")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@unique([apartmentId, kind])
+}
+
+model AmenityBooking {
+  id          String   @id @default(cuid())
+  apartmentId String
+  userId      String
+  kind        String
+  name        String
+  dateLabel   String
+  slot        String
+  players     String   @default("")
+  status      String   @default("confirmed")
+  amountPaise Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* ------------------------------- daily help ------------------------------- */
+
+model DailyStaff {
+  id          String   @id @default(cuid())
+  apartmentId String
+  name        String
+  role        String
+  meta        String   @default("")
+  rating      Float    @default(4.5)
+  flatsCount  Int      @default(0)
+  tone        String   @default("#CDEB6C")
+  phone       String?
+  active      Boolean  @default(true)
+  idVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  apartment  Apartment       @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  attendance StaffAttendance[]
+  salaries   StaffSalary[]
+  notices    StaffNotice[]
+
+  @@index([apartmentId])
+}
+
+model StaffAttendance {
+  id          String   @id @default(cuid())
+  staffId     String
+  apartmentId String
+  date        DateTime
+  status      String   @default("present")
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  staff     DailyStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  apartment Apartment  @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, date])
+}
+
+model StaffSalary {
+  id          String   @id @default(cuid())
+  staffId     String
+  apartmentId String
+  userId      String?
+  month       String
+  amountPaise Int
+  method      String   @default("UPI")
+  paidOn      String   @default("")
+  createdAt   DateTime @default(now())
+
+  staff     DailyStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  apartment Apartment  @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model StaffNotice {
+  id          String   @id @default(cuid())
+  staffId     String
+  apartmentId String
+  title       String
+  status      String   @default("New")
+  createdAt   DateTime @default(now())
+
+  staff     DailyStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  apartment Apartment  @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+}
+
+/* --------------------------------- parcels -------------------------------- */
+
+model Parcel {
+  id          String    @id @default(cuid())
+  apartmentId String
+  flatLabel   String
+  courier     String
+  title       String
+  shelf       String    @default("Desk")
+  status      String    @default("waiting")
+  code        String
+  arrivedAt   DateTime  @default(now())
+  collectedBy String?
+  collectedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* ------------------------------- essentials ------------------------------- */
+
+model EssentialVendor {
+  id          String   @id @default(cuid())
+  apartmentId String
+  name        String
+  category    String   @default("General")
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+model EssentialSubscription {
+  id          String    @id @default(cuid())
+  apartmentId String
+  userId      String
+  flatLabel   String
+  itemName    String
+  plan        String    @default("Daily")
+  pricePaise  Int
+  priceLabel  String
+  paused      Boolean   @default(false)
+  pausedUntil DateTime?
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+
+  apartment Apartment        @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders    EssentialOrder[]
+
+  @@index([apartmentId])
+}
+
+model EssentialOrder {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  apartmentId    String
+  date           DateTime
+  status         String   @default("delivered")
+  amountPaise    Int
+  createdAt      DateTime @default(now())
+
+  subscription EssentialSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  apartment    Apartment             @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* ------------------------------- lost found ------------------------------- */
+
+model LostFoundItem {
+  id          String   @id @default(cuid())
+  apartmentId String
+  userId      String
+  title       String
+  type        String
+  place       String
+  detail      String   @default("")
+  heldAt      String?
+  contactName String?
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+}
+
+/* ------------------------- notifications and audit ----------------------- */
+
+model Notification {
+  id          String   @id @default(cuid())
+  apartmentId String?
+  userId      String?
+  title       String
+  text        String   @default("")
+  icon        String   @default("bell")
+  tone        String   @default("#FF6A33")
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  apartment Apartment? @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([apartmentId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  apartmentId String?
+  actorId     String?
+  actorName   String   @default("System")
+  action      String
+  entityType  String   @default("")
+  entityId    String   @default("")
+  meta        String   @default("")
+  createdAt   DateTime @default(now())
+
+  apartment Apartment? @relation(fields: [apartmentId], references: [id], onDelete: SetNull)
+
+  @@index([apartmentId])
+}
+
+model SupportTicket {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  apartmentId   String?
+  apartmentName String   @default("")
+  userId        String?
+  title         String
+  tag           String   @default("Medium")
+  status        String   @default("open")
+  createdAt     DateTime @default(now())
+
+  apartment Apartment? @relation(fields: [apartmentId], references: [id], onDelete: SetNull)
+
+  @@index([apartmentId])
+}
+
+/* ----------------------------- roles and committee ---------------------- */
+
+model Role {
+  id          String   @id @default(cuid())
+  apartmentId String
+  name        String
+  permissions String[] @default([])
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@unique([apartmentId, name])
+}
+
+model CommitteeMember {
+  id          String   @id @default(cuid())
+  apartmentId String
+  role        String
+  name        String
+  flatLabel   String
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  apartment Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
 }

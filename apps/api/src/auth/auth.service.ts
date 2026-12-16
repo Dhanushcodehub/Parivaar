@@ -22,6 +22,9 @@ export type PublicUser = {
   phone: string | null;
   whatsapp: string;
   role: string;
+  status: string;
+  flat: { id: string; number: string } | null;
+  apartmentId: string;
   apartment: { id: string; name: string; city: string };
 };
 
@@ -35,7 +38,7 @@ function normalizeUsername(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 24);
 }
 
-type UserWithApartment = User & { apartment: Apartment };
+type UserWithApartment = User & { apartment: Apartment; flat?: { id: string; number: string } | null };
 
 function toPublicUser(user: UserWithApartment): PublicUser {
   return {
@@ -46,6 +49,9 @@ function toPublicUser(user: UserWithApartment): PublicUser {
     phone: user.phone,
     whatsapp: user.whatsapp,
     role: user.role,
+    status: user.status,
+    flat: user.flat ? { id: user.flat.id, number: user.flat.number } : null,
+    apartmentId: user.apartment.id,
     apartment: {
       id: user.apartment.id,
       name: user.apartment.name,
@@ -89,7 +95,7 @@ export class AuthService {
         role: "resident",
         apartmentId: apartment.id,
       },
-      include: { apartment: true },
+      include: { apartment: true, flat: true },
     });
 
     return toPublicUser(user);
@@ -99,7 +105,7 @@ export class AuthService {
     const email = emailInput.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({
       where: { email },
-      include: { apartment: true },
+      include: { apartment: true, flat: true },
     });
 
     if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
@@ -152,10 +158,16 @@ export class AuthService {
 
     const existing = await this.prisma.user.findFirst({
       where: { OR: [{ authId: remote.id }, { email }] },
-      include: { apartment: true },
+      include: { apartment: true, flat: true },
     });
 
     if (existing) {
+      if (existing.status !== "active") {
+        throw new UnauthorizedException({
+          code: "account_locked",
+          message: "Your account is not active. Contact your apartment admin.",
+        });
+      }
       const user = await this.prisma.user.update({
         where: { id: existing.id },
         data: {
@@ -164,7 +176,7 @@ export class AuthService {
           phone: existing.phone ?? (phone || null),
           whatsapp: existing.whatsapp || phone,
         },
-        include: { apartment: true },
+        include: { apartment: true, flat: true },
       });
       return toPublicUser(user);
     }
@@ -190,7 +202,7 @@ export class AuthService {
         role: "resident",
         apartmentId: apartment.id,
       },
-      include: { apartment: true },
+      include: { apartment: true, flat: true },
     });
 
     return toPublicUser(user);
@@ -237,7 +249,7 @@ export class AuthService {
 
     const session = await this.prisma.session.findUnique({
       where: { token },
-      include: { user: { include: { apartment: true } } },
+      include: { user: { include: { apartment: true, flat: true } } },
     });
 
     if (!session || session.expiresAt.getTime() < Date.now()) {

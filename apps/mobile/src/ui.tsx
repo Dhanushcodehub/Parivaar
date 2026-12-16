@@ -6,6 +6,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   View,
   type StyleProp,
   type TextStyle,
@@ -275,6 +276,128 @@ export function Divider() {
   return <View style={{ height: 1, backgroundColor: c.line }} />;
 }
 
+export function Chips({
+  items,
+  value,
+  onChange,
+}: {
+  items: string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      {items.map((item) => {
+        const on = value === item;
+        return (
+          <Pressable
+            key={item}
+            onPress={() => onChange(item)}
+            style={{
+              backgroundColor: on ? c.ink : c.white,
+              borderRadius: radius.pill,
+              paddingHorizontal: 14,
+              paddingVertical: 9,
+            }}
+          >
+            <T variant="tiny" color={on ? c.white : c.ink}>
+              {item}
+            </T>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export function Field({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  multiline,
+  keyboardType,
+}: {
+  label?: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder?: string;
+  multiline?: boolean;
+  keyboardType?: "default" | "email-address" | "phone-pad" | "number-pad";
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? <T variant="label">{label}</T> : null}
+      <View style={[styles.input, multiline ? { minHeight: 96 } : null]}>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#9A968C"
+          keyboardType={keyboardType}
+          multiline={multiline}
+          style={[styles.inputText, multiline ? { minHeight: 76, textAlignVertical: "top" } : null]}
+        />
+      </View>
+    </View>
+  );
+}
+
+export function ListRow({
+  icon,
+  bg = c.soft,
+  avatar,
+  title,
+  meta,
+  right,
+  onPress,
+}: {
+  icon?: IconName;
+  bg?: string;
+  avatar?: string;
+  title: string;
+  meta?: string;
+  right?: ReactNode;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        backgroundColor: c.white,
+        borderRadius: 20,
+        padding: 12,
+        opacity: pressed ? 0.85 : 1,
+      })}
+    >
+      {avatar ? <Avatar initials={avatar} bg={bg} size={46} /> : <Tile name={icon ?? "file"} bg={bg} />}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T variant="label">{title}</T>
+        {meta ? (
+          <T variant="small" color={c.muted}>
+            {meta}
+          </T>
+        ) : null}
+      </View>
+      {right}
+    </Pressable>
+  );
+}
+
+export function Stat({ value, label, tone = c.white }: { value: string; label: string; tone?: string }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: tone, borderRadius: 20, padding: 12, gap: 3 }}>
+      <T variant="h2">{value}</T>
+      <T variant="small" color={c.muted}>
+        {label}
+      </T>
+    </View>
+  );
+}
+
 const tabs: { screen: Screen; icon: IconName; label: string }[] = [
   { screen: { name: "home" }, icon: "home", label: "Home" },
   { screen: { name: "complaints" }, icon: "wrench", label: "Complaints" },
@@ -309,6 +432,19 @@ export function BottomBar() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  input: {
+    backgroundColor: c.white,
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    minHeight: 52,
+    justifyContent: "center",
+  },
+  inputText: {
+    fontFamily: f.semi,
+    fontSize: 15,
+    color: c.ink,
+    paddingVertical: 14,
+  },
   scroll: { paddingHorizontal: 20, paddingTop: 6 },
   card: { borderRadius: radius.card, padding: 16 },
   btn: {

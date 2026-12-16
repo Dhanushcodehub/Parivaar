@@ -194,3 +194,31 @@ Section 14 of the PRD is open. These defaults apply until you change them:
 7. Languages: English only in the first release.
 8. Complaint SLA: no automatic escalation in the MVP.
 9. Plans: one plan for the MVP, feature limits are not enforced yet.
+
+## Backend API (NestJS + Prisma)
+
+Base path: `/api/v1`. All routes except `/health`, `/apartments`, and `/auth/*` need either a Supabase access token (`Authorization: Bearer ...`, phone app) or the `parivaar_session` cookie (web).
+
+Main routes:
+
+- `auth`: register, login, logout, me, lookup (username to email), sync (Supabase), supabase/signout
+- `me`: profile, settings, flats, notifications, visitors, family, lost and found, support tickets
+- `complaints`: list, create, detail, status/priority/assign (admin), notes/comments
+- `invoices` and `payments`: list, create invoice (admin), create payment, confirm payment (Razorpay order and signature check when keys are set, manual mode without keys)
+- `announcements`, `events` (register/cancel), `documents`
+- `workers` (list, detail, recommend, report, admin CRUD)
+- `amenities` (list, update, bookings, cancel, approve guest room)
+- `daily-help`: staff, attendance, salary, notices
+- `parcels`: list, record, collect with 4-digit code
+- `essentials`: vendors, subscriptions, pause/resume/cancel, orders, missed delivery
+- `admin` (role `admin` or `super_admin`): overview, residents/invite/approve, towers, flats, roles, committee, reports, apartment, worker reports
+- `super` (role `super_admin`): overview, apartments, admins, users, plans, tickets, worker reports, reports, audit
+
+Roles are `resident`, `admin`, `super_admin`. Residents only see their own data; admins see their apartment; super admins see all apartments.
+
+Production notes:
+
+- In production (`NODE_ENV=production`) the API runs `prisma migrate deploy` at startup. Set `RUN_MIGRATIONS=false` to turn this off.
+- Set `DATABASE_URL` (transaction pooler, port 6543) and `DIRECT_URL` (session pooler, port 5432) on the host.
+- Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` to take real payments. Without keys, payments use manual mode.
+- Seed accounts (run `npm run db:seed` once): `asha@gmail.com` / `parivaar123` (admin), `super@parivaar.app` / `parivaar123` (super admin), `priya@parivaar.app` / `parivaar123` (resident).

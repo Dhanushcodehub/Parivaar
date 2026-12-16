@@ -8,9 +8,13 @@ import { Avatar, BottomBar, Btn, IconButton, Pill, Screen, Scroll, T, Tile } fro
 
 const quick = [
   { label: "Complain", icon: "wrench" as const, bg: c.sun, screen: { name: "newComplaint" as const } },
+  { label: "Amenities", icon: "dumbbell" as const, bg: c.lavender, screen: { name: "amenities" as const } },
+  { label: "Parcels", icon: "package" as const, bg: c.sky, screen: { name: "parcel" as const } },
+  { label: "Daily help", icon: "users" as const, bg: c.lime, screen: { name: "dailyHelp" as const } },
+  { label: "Lost, found", icon: "search" as const, bg: c.peach, screen: { name: "lostFound" as const } },
+  { label: "Essentials", icon: "book" as const, bg: c.sun, screen: { name: "essentials" as const } },
   { label: "Events", icon: "calendar" as const, bg: c.lavender, screen: { name: "events" as const } },
-  { label: "Workers", icon: "users" as const, bg: c.sky, screen: { name: "workers" as const } },
-  { label: "Documents", icon: "file" as const, bg: c.lime, screen: { name: "documents" as const } },
+  { label: "Workers", icon: "user" as const, bg: c.sky, screen: { name: "workers" as const } },
 ];
 
 export function HomeScreen() {
@@ -137,12 +141,12 @@ export function HomeScreen() {
           ))}
         </View>
 
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 10, columnGap: 8, marginTop: 12 }}>
           {quick.map((item) => (
             <Pressable
               key={item.label}
               onPress={() => nav.go(item.screen)}
-              style={{ flex: 1, alignItems: "center", gap: 7 }}
+              style={{ width: "23%", flexGrow: 1, alignItems: "center", gap: 7 }}
             >
               <View
                 style={{
@@ -217,6 +221,8 @@ const profileRows = [
   { label: "Payment history", meta: "Receipts and refunds", icon: "receipt" as const, bg: c.lime, screen: { name: "payments" as const } },
   { label: "Settings", meta: "Alerts, language, privacy", icon: "sun" as const, bg: c.sky, screen: { name: "settings" as const } },
   { label: "Help and support", meta: "Questions and contact", icon: "help" as const, bg: c.sun, screen: { name: "help" as const } },
+  { label: "Admin app", meta: "Committee tools and society office", icon: "grid" as const, bg: c.sky, screen: { name: "adminLogin" as const } },
+  { label: "Super Admin app", meta: "Platform communities and plans", icon: "shield" as const, bg: c.ink, screen: { name: "superLogin" as const } },
 ];
 
 export function ProfileScreen() {

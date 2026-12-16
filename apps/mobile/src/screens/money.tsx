@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { billLines, payments } from "../data";
 import { Icon } from "../icons";
@@ -34,7 +34,7 @@ export function BillScreen() {
               </T>
             </View>
           ) : (
-            <Btn label="Pay now" icon="arrowUpRight" onPress={() => setPaid(true)} style={{ minHeight: 46 }} />
+            <Btn label="Pay now" icon="arrowUpRight" onPress={() => nav.go({ name: "checkout" })} style={{ minHeight: 46 }} />
           )}
         </View>
 
@@ -98,6 +98,116 @@ export function BillScreen() {
       </Scroll>
 
       <BottomBar />
+    </Screen>
+  );
+}
+
+export function CheckoutScreen() {
+  const nav = useNav();
+  const [method, setMethod] = useState("UPI");
+  const [done, setDone] = useState(false);
+  const methods = [
+    { name: "UPI", meta: "Any UPI app" },
+    { name: "Card", meta: "Debit or credit" },
+    { name: "Net banking", meta: "All major banks" },
+  ];
+
+  if (done) {
+    return (
+      <Screen>
+        <AppBar title="Receipt" onBack={() => nav.tab({ name: "home" })} />
+        <Scroll bottomSpace={24}>
+          <View style={{ backgroundColor: c.lime, borderRadius: 24, padding: 20, gap: 6 }}>
+            <Icon name="check" size={28} color={c.ink} />
+            <T variant="h2">Payment successful</T>
+            <T variant="small">Receipt PV-2026-0811</T>
+          </View>
+          <Card style={{ marginTop: 12, gap: 10 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <T variant="body" color={c.muted}>
+                Amount
+              </T>
+              <T variant="label">₹4,250</T>
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <T variant="body" color={c.muted}>
+                Method · Date
+              </T>
+              <T variant="label">
+                {method} · 12 Nov
+              </T>
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <T variant="body" color={c.muted}>
+                Flat
+              </T>
+              <T variant="label">B-402 · December 2026</T>
+            </View>
+          </Card>
+          <Btn label="Download receipt" icon="download" variant="outline" style={{ marginTop: 12 }} />
+          <Btn label="See payment history" style={{ marginTop: 10 }} onPress={() => nav.go({ name: "payments" })} />
+          <Btn label="Back to home" variant="outline" style={{ marginTop: 10 }} onPress={() => nav.tab({ name: "home" })} />
+        </Scroll>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <AppBar title="Checkout" onBack={() => nav.back()} />
+      <Scroll bottomSpace={24}>
+        <View style={{ backgroundColor: c.ink, borderRadius: 24, padding: 18, gap: 4 }}>
+          <T variant="small" color="#CFC9BA">
+            Green Meadows Residency
+          </T>
+          <T variant="title" color={c.white} style={{ fontSize: 40, letterSpacing: -1 }}>
+            ₹4,250
+          </T>
+          <T variant="small" color="#CFC9BA">
+            December 2026 · B-402
+          </T>
+        </View>
+
+        <T variant="h3" style={{ marginTop: 16, marginBottom: 8 }}>
+          Pay with
+        </T>
+        <View style={{ gap: 8 }}>
+          {methods.map((m) => {
+            const on = method === m.name;
+            return (
+              <Pressable
+                key={m.name}
+                onPress={() => setMethod(m.name)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  backgroundColor: on ? c.orange : c.white,
+                  borderRadius: 20,
+                  padding: 14,
+                }}
+              >
+                <View style={{ flex: 1 }}>
+                  <T variant="label">{m.name}</T>
+                  <T variant="small" color={on ? "#3A1A0E" : c.muted}>
+                    {m.meta}
+                  </T>
+                </View>
+                {on ? <Icon name="check" size={18} color={c.ink} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Card bg={c.sun} style={{ marginTop: 12 }}>
+          <T variant="small">If payment shows pending, please do not pay again.</T>
+        </Card>
+
+        <Btn label="Pay ₹4,250 securely" style={{ marginTop: 14 }} onPress={() => setDone(true)} />
+        <T variant="small" color={c.muted} center style={{ marginTop: 10 }}>
+          Parivaar does not store card details.
+        </T>
+      </Scroll>
     </Screen>
   );
 }
